@@ -1,0 +1,30 @@
+# USE IN A PRIVATE REPO ONLY. The report names real people. No artifact is uploaded on purpose.
+name: leavers-radar
+on:
+  schedule:
+    - cron: "30 6 * * 1-5"   # weekdays 06:30 UTC
+  workflow_dispatch: {}
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Restore seen list
+        uses: actions/cache@v4
+        with:
+          path: leavers-out/seen.json
+          key: leavers-seen-${{ github.run_id }}
+          restore-keys: leavers-seen-
+      - name: Run radar
+        env:
+          PARALLEL_API_KEY: ${{ secrets.PARALLEL_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ATTIO_API_KEY: ${{ secrets.ATTIO_API_KEY }}
+        run: |
+          # Remove --attio --list --yes to get the report only, with no CRM writes.
+          python skills/attio-vc-leavers-radar/leavers.py run --attio --list --yes

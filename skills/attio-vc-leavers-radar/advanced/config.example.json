@@ -1,0 +1,92 @@
+{
+  "lookback_days": 14,
+  "top_n": 5,
+  "providers": [
+    "parallel",
+    "exa",
+    "firecrawl"
+  ],
+  "results_per_query": 8,
+  "query_templates": [
+    "\"last day at {company}\" OR \"leaving {company}\" OR \"left {company}\" {month_year} OR {prev_month_year}",
+    "ex-{company} founder stealth startup left {company} {month_year} OR {prev_month_year}"
+  ],
+  "watchlist": [
+    {
+      "company": "Stripe",
+      "weight": 1.0
+    },
+    {
+      "company": "OpenAI",
+      "weight": 1.2
+    },
+    {
+      "company": "Anthropic",
+      "weight": 1.2
+    },
+    {
+      "company": "Google DeepMind",
+      "weight": 1.1
+    },
+    {
+      "company": "Ramp",
+      "weight": 1.0
+    },
+    {
+      "company": "Databricks",
+      "weight": 1.0
+    },
+    {
+      "company": "Figma",
+      "weight": 1.0
+    },
+    {
+      "company": "Revolut",
+      "weight": 1.0
+    },
+    {
+      "company": "Palantir",
+      "weight": 1.0
+    },
+    {
+      "company": "Uber",
+      "weight": 0.8
+    }
+  ],
+  "scoring": {
+    "seniority_points": 10,
+    "intent_points": {
+      "founding": 25,
+      "stealth": 20,
+      "unknown": 8,
+      "break": 5,
+      "joining_other": 2
+    },
+    "recency_max_points": 15,
+    "extra_source_points": 3,
+    "extra_source_cap": 9,
+    "reach_points": 5
+  },
+  "attio": {
+    "list_slug": "leavers_radar",
+    "list_name": "Leavers Radar"
+  },
+  "heyreach": {
+    "list_id": null
+  },
+  "setup": {
+    "search": [
+      "parallel"
+    ],
+    "extract_backend": "auto",
+    "email": {
+      "provider": null
+    },
+    "sequencer": null,
+    "crm": null
+  },
+  "min_score": 40,
+  "exclude_intents": [
+    "joining_other"
+  ]
+}

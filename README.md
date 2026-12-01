@@ -13,6 +13,7 @@ By [5050Growth](https://5050growth.com), a verified [Attio Expert](https://attio
 │   /attio-lp-history            One LP's commitments, totals, outcomes.     │
 │   /attio-lp-relationship-summary  Who, who knows them, what was last said. │
 │   /attio-lp-meeting-brief      One page before an LP call.                 │
+│   /attio-vc-leavers-radar      Top 5 people who just left your watchlist.  │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -39,6 +40,12 @@ Two more things worth knowing before you run it:
 - **A script you run by hand and read once is fair game to give away, even when it drafts prose.** The movement-digest half of `attio-vc-ic-pipeline-prep` below writes a short recap of what moved, not just a score. What's a paid engagement is wiring this same logic to run unattended on a schedule — Slack or email delivery, tuned to your fund's exact stage names, zero maintenance (see [5050Growth](https://5050growth.com)). That's a service. This repo is scripts.
 
 By the same team as [attio-toolkit](https://github.com/NachoLafuente/attio-toolkit) (general Attio hygiene audits, backups, schema diagrams) and [5050-gtm](https://github.com/NachoLafuente/5050-gtm) (GTM/outbound skills, including a call-coach). Different job, same read-only-by-default philosophy.
+
+---
+
+## Sourcing: the leavers radar
+
+[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/SKILL.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. A scripted version for cron without Claude is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
 
 ---
 
