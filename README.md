@@ -10,6 +10,10 @@ By [5050Growth](https://5050growth.com), a verified [Attio Expert](https://attio
 │   /attio-vc-ic-memo-prep       Per-deal IC memo skeleton from your notes.  │
 │   /attio-vc-portfolio-health   Board/KPI cadence on the portfolio side.    │
 │   /attio-vc-coinvestor-map     Co-investor / syndicate coverage + ranking. │
+│   /attio-lp-history            One LP's commitments, totals, outcomes.     │
+│   /attio-lp-relationship-summary  Who, who knows them, what was last said. │
+│   /attio-lp-meeting-brief      One page before an LP call.                 │
+│   /attio-vc-leavers-radar      Top 5 people who just left your watchlist.  │
 └────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -56,6 +60,28 @@ By the same team as [attio-toolkit](https://github.com/NachoLafuente/attio-toolk
 
 ---
 
+## Sourcing: the leavers radar
+
+[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/README.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. A scripted version for cron without Claude is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
+
+Install in 2 minutes: Claude Code `/plugin marketplace add NachoLafuente/5050-vc-skills`, then `/plugin install 5050-vc-skills@5050-vc-skills`. Claude desktop or claude.ai: upload the zip from the [latest release](https://github.com/NachoLafuente/5050-vc-skills/releases/latest). Details in the [skill README](skills/attio-vc-leavers-radar/README.md).
+
+---
+
+## The LP side (investor relations)
+
+Three skills for funds that keep their LP book in Attio (investor groups, entities, commitments,
+funds). They are instructions only, no script, and read through the official Attio MCP connector:
+
+- [`attio-lp-history`](skills/attio-lp-history/SKILL.md): every commitment by fund and vehicle, totals per currency, past fundraising outcomes. [Sample](examples/sample-fund/lp-history.md).
+- [`attio-lp-relationship-summary`](skills/attio-lp-relationship-summary/SKILL.md): the people, who holds the relationship on the fund side, a dated timeline, gaps. [Sample](examples/sample-fund/lp-relationship-summary.md).
+- [`attio-lp-meeting-brief`](skills/attio-lp-meeting-brief/SKILL.md): one page before an LP call, with three questions tied to what is on file. [Sample](examples/sample-fund/lp-meeting-brief.md).
+
+Same rules as the deal-side skills: read-only, nothing invented, currencies never added together,
+feeder vehicles kept out of totals when the workspace flags them.
+
+---
+
 ## See it before you run it
 
 Sanitized example reports under [examples/](examples/), same fictional fund ("Example Ventures")
@@ -75,10 +101,10 @@ All names and numbers are synthetic.
 
 ```
 /plugin marketplace add NachoLafuente/5050-vc-skills
-/plugin install 5050-vc-skills
+/plugin install 5050-vc-skills@5050-vc-skills
 ```
 
-No `git clone`, no manual file copying -- Claude Code fetches the 4 skills directly.
+No `git clone`, no manual file copying -- Claude Code fetches all the skills directly.
 
 **Already have Attio connected to Claude via MCP? Just ask.** If your Claude session already has the
 official Attio MCP connector set up, you don't need an API key at all -- just ask Claude to run one
