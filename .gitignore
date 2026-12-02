@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Leavers radar run state (names real people, keep it local)
+leavers-radar/

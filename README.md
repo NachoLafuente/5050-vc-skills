@@ -45,7 +45,9 @@ By the same team as [attio-toolkit](https://github.com/NachoLafuente/attio-toolk
 
 ## Sourcing: the leavers radar
 
-[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/SKILL.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. A scripted version for cron without Claude is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
+[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/README.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. A scripted version for cron without Claude is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
+
+Install in 2 minutes: Claude Code `/plugin marketplace add NachoLafuente/5050-vc-skills`, then `/plugin install 5050-vc-skills@5050-vc-skills`. Claude desktop or claude.ai: upload the zip from the [latest release](https://github.com/NachoLafuente/5050-vc-skills/releases/latest). Details in the [skill README](skills/attio-vc-leavers-radar/README.md).
 
 ---
 
@@ -82,10 +84,10 @@ All names and numbers are synthetic.
 
 ```
 /plugin marketplace add NachoLafuente/5050-vc-skills
-/plugin install 5050-vc-skills
+/plugin install 5050-vc-skills@5050-vc-skills
 ```
 
-No `git clone`, no manual file copying -- Claude Code fetches the 4 skills directly.
+No `git clone`, no manual file copying -- Claude Code fetches all the skills directly.
 
 **Already have Attio connected to Claude via MCP? Just ask.** If your Claude session already has the
 official Attio MCP connector set up, you don't need an API key at all -- just ask Claude to run one
