@@ -1,8 +1,9 @@
 ---
 name: attio-vc-leavers-radar
-description: Alumni alert for investors. Watches a list of talent-dense companies (Stripe, OpenAI, Ramp and so on), finds people who just left them, and gives you the top 5 with their ex role, proof, and a LinkedIn, X or email path. Can load them into Attio and a HeyReach list, and run daily as a routine. Instructions only, no code and no API keys to wire up: Claude uses the search, Attio and HeyReach tools you already have connected. Use when the user says "/attio-vc-leavers-radar", "who just left [company]", "track leavers", "alumni alert", "founder sourcing from people leaving top companies", or wants a daily list of people leaving top companies.
+description: 'Alumni alert for investors. Watches a list of talent-dense companies (Stripe, OpenAI, Ramp and so on), finds people who just left them, and gives you the top 5 with their ex role, proof, and a LinkedIn, X or email path. Can load them into Attio and a HeyReach list, and run daily as a routine. Instructions only, no code and no API keys to wire up, Claude uses the search, Attio and HeyReach tools you already have connected. Use when the user says "/attio-vc-leavers-radar", "who just left [company]", "track leavers", "alumni alert", "founder sourcing from people leaving top companies", or wants a daily list of people leaving top companies.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # attio-vc-leavers-radar
