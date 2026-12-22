@@ -1,8 +1,9 @@
 ---
 name: attio-lp-history
-description: Commitment history for one LP (investor group, entity or person) from a VC/PE fund's own Attio workspace: every commitment by fund and vehicle, totals per currency, first and last fund, vintages done, share classes, plus past fundraising outcomes (allocated, no allocation, too late) with the stated reason. Use when the user asks "what has <LP> committed", "LP history for <name>", "how much is <family> in for", or "did <LP> get an allocation last fund". Reads through the Attio MCP tools (mcp__attio-official__*) already connected in the session. Read-only. Never invents an amount, never adds currencies together, excludes feeder vehicles from totals when the workspace flags them.
+description: 'Commitment history for one LP (investor group, entity or person) from a VC/PE fund''s own Attio workspace: every commitment by fund and vehicle, totals per currency, first and last fund, vintages done, share classes, plus past fundraising outcomes (allocated, no allocation, too late) with the stated reason. Use when the user asks "what has [LP] committed", "LP history for [name]", "how much is [family] in for", or "did [LP] get an allocation last fund". Reads through the Attio MCP tools (mcp__attio-official__*) already connected in the session. Read-only. Never invents an amount, never adds currencies together, excludes feeder vehicles from totals when the workspace flags them.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # attio-lp-history

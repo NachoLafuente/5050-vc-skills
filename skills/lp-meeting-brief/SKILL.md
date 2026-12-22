@@ -1,8 +1,9 @@
 ---
 name: lp-meeting-brief
-description: Pre-call brief for one LP or investor group from the fund's own CRM. Use before an IR meeting, SPV conversation, or re-up call. Reads Group, Entity, Person, commitments, notes, and last interaction. Never invents a relationship.
+description: 'Pre-call brief for one LP or investor group from the fund''s own CRM. Use before an IR meeting, SPV conversation, or re-up call. Reads Group, Entity, Person, commitments, notes, and last interaction. Never invents a relationship.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # LP meeting brief

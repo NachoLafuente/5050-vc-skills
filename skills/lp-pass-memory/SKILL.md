@@ -1,8 +1,9 @@
 ---
 name: lp-pass-memory
-description: Before re-opening a passed, declined, or blacklisted LP, surface why we said no. Bessemer anti-portfolio habit: the miss is only useful if the reason is still on the record. Use before a new fundraise or SPV touches that name.
+description: 'Before re-opening a passed, declined, or blacklisted LP, surface why we said no. Bessemer anti-portfolio habit: the miss is only useful if the reason is still on the record. Use before a new fundraise or SPV touches that name.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Pass memory

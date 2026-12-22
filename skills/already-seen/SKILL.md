@@ -1,8 +1,9 @@
 ---
 name: already-seen
-description: Someone names a company at lunch or forwards an inbound list. Say whether this fund has seen it, who spoke, and why we passed. Heal Capital's Telegram habit. CRM only.
+description: 'Someone names a company at lunch or forwards an inbound list. Say whether this fund has seen it, who spoke, and why we passed. Heal Capital''s Telegram habit. CRM only.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Already seen

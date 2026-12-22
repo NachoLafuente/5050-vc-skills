@@ -1,8 +1,9 @@
 ---
 name: lp-relationship
-description: Who owns this LP relationship and whether it is warm. Use when IR asks who should take the call, or whether we have actually spoken. Built from mailbox, calendar, and notes, not from a job title.
+description: 'Who owns this LP relationship and whether it is warm. Use when IR asks who should take the call, or whether we have actually spoken. Built from mailbox, calendar, and notes, not from a job title.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Relationship summary

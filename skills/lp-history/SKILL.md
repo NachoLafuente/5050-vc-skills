@@ -1,8 +1,9 @@
 ---
 name: lp-history
-description: Full LP history for one investor group across vehicles. Commitments, passes, declines, blacklist, and who the humans are. Use for "everything about Harvard" style questions. Never invents a fund or an amount.
+description: 'Full LP history for one investor group across vehicles. Commitments, passes, declines, blacklist, and who the humans are. Use for "everything about Harvard" style questions. Never invents a fund or an amount.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # LP history

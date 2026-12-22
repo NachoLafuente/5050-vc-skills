@@ -1,8 +1,9 @@
 ---
 name: attio-lp-relationship-summary
-description: Relationship summary for one LP from a VC/PE fund's own Attio workspace: who the people are and which entities they sit behind, who at the fund owns or mediates the relationship, last interaction per person, recent emails, meetings and notes, open fundraising status, and what is missing. Use when the user asks "what's our relationship with <LP>", "who knows <family>", "when did we last speak to <LP>", or "summarize <investor group>". Reads through the Attio MCP tools (mcp__attio-official__*). Read-only. Quotes or closely paraphrases dated notes and emails, never characterizes a relationship beyond what is written down.
+description: 'Relationship summary for one LP from a VC/PE fund''s own Attio workspace: who the people are and which entities they sit behind, who at the fund owns or mediates the relationship, last interaction per person, recent emails, meetings and notes, open fundraising status, and what is missing. Use when the user asks "what''s our relationship with [LP]", "who knows [family]", "when did we last speak to [LP]", or "summarize [investor group]". Reads through the Attio MCP tools (mcp__attio-official__*). Read-only. Quotes or closely paraphrases dated notes and emails, never characterizes a relationship beyond what is written down.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # attio-lp-relationship-summary

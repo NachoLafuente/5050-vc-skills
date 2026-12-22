@@ -1,8 +1,9 @@
 ---
 name: lp-allocation-fit
-description: For one fundraise or SPV, who already asked, who was scaled, and who fits a stated minimum and sector. Point Nine habit: only numbers that are self-explanatory and already in the file. Use for the "$5M healthcare" question and for requested vs offered.
+description: 'For one fundraise or SPV, who already asked, who was scaled, and who fits a stated minimum and sector. Point Nine habit: only numbers that are self-explanatory and already in the file. Use for the "$5M healthcare" question and for requested vs offered.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Allocation fit

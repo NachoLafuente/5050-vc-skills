@@ -1,8 +1,9 @@
 ---
 name: attio-lp-meeting-brief
-description: One-page pre-meeting brief for an upcoming LP conversation, built from a VC/PE fund's own Attio workspace: who is in the room, their entities and commitments in one paragraph, how the relationship started, last three touchpoints, open items and fundraising status, and three grounded questions to ask. Use when the user asks to "prep me for the call with <LP>", "brief for <name> tomorrow", "what should I know before meeting <family>", or names an LP and a meeting. Reads through the Attio MCP tools (mcp__attio-official__*). Read-only. One page, every line traceable to a record, note or email; gaps are stated, not filled.
+description: 'One-page pre-meeting brief for an upcoming LP conversation, built from a VC/PE fund''s own Attio workspace: who is in the room, their entities and commitments in one paragraph, how the relationship started, last three touchpoints, open items and fundraising status, and three grounded questions to ask. Use when the user asks to "prep me for the call with [LP]", "brief for [name] tomorrow", "what should I know before meeting [family]", or names an LP and a meeting. Reads through the Attio MCP tools (mcp__attio-official__*). Read-only. One page, every line traceable to a record, note or email; gaps are stated, not filled.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # attio-lp-meeting-brief

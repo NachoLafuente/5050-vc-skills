@@ -1,8 +1,9 @@
 ---
 name: lp-fit-for-deal
-description: For one company or SPV, which LPs in the book fit, who must not be shown it, and who is unscored. Heal labels deals for specific LPs. Uses sector, ticket, status, and blacklist already on the LP. Does not invent appetite.
+description: 'For one company or SPV, which LPs in the book fit, who must not be shown it, and who is unscored. Heal labels deals for specific LPs. Uses sector, ticket, status, and blacklist already on the LP. Does not invent appetite.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Which LPs fit this deal

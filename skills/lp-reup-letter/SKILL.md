@@ -1,8 +1,9 @@
 ---
 name: lp-reup-letter
-description: Draft the internal brief for a re-up or new-vehicle conversation with one existing LP. a16z crypto habit: say the downside before the ask. Use when IR is about to call a current LP about the next fund. Not an email to the LP unless the user explicitly asks for a draft they will edit.
+description: 'Draft the internal brief for a re-up or new-vehicle conversation with one existing LP. a16z crypto habit: say the downside before the ask. Use when IR is about to call a current LP about the next fund. Not an email to the LP unless the user explicitly asks for a draft they will edit.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Re-up brief

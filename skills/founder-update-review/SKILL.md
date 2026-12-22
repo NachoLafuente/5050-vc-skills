@@ -1,8 +1,9 @@
 ---
 name: founder-update-review
-description: A founder update, PDF, or sheet arrived. Extract metrics and cash events into a review list. Hemrock Portfolio habit: uncertain values wait for a human. Nothing is written to the CRM.
+description: 'A founder update, PDF, or sheet arrived. Extract metrics and cash events into a review list. Hemrock Portfolio habit: uncertain values wait for a human. Nothing is written to the CRM.'
 license: MIT
-author: 5050Growth
+metadata:
+  author: 5050Growth
 ---
 
 # Founder update, review first
