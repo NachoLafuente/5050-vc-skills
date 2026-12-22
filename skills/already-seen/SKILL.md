@@ -1,6 +1,6 @@
 ---
 name: already-seen
-description: 'Someone names a company at lunch or forwards an inbound list. Say whether this fund has seen it, who spoke, and why we passed. Heal Capital''s Telegram habit. CRM only.'
+description: 'Someone names a company at lunch or forwards an inbound list. Say whether this fund has seen it, who spoke, and why we passed. CRM only.'
 license: MIT
 metadata:
   author: 5050Growth
@@ -8,7 +8,7 @@ metadata:
 
 # Already seen
 
-Heal Capital's bot got used because the question happens away from the CRM: "have we seen this?" The answer is a lookup, not a memo.
+One fund's bot got used because the question happens away from the CRM: "have we seen this?" The answer is a lookup, not a memo.
 
 ## Hard rule
 

@@ -1,6 +1,6 @@
 ---
 name: why-we-passed
-description: 'Across a slice of companies (sector, stage, geography), list why the fund passed, in the fund''s own words. Heal Capital''s first real question. Notes and decision fields only.'
+description: 'Across a slice of companies (sector, stage, geography), list why the fund passed, in the fund''s own words. Notes and decision fields only.'
 license: MIT
 metadata:
   author: 5050Growth
