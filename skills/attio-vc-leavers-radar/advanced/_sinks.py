@@ -3,7 +3,7 @@ Where the top leavers go: Attio (People + note + optional list entry), a HeyReac
 list, or a plain CSV for any other LinkedIn / X automation tool.
 
 Hard rules baked in:
-  - Nothing is written unless the caller passes apply=True (the CLI maps --yes to it).
+  - Nothing is written unless the caller passes apply=True (the CLI maps --attio --yes or --heyreach --yes to it).
   - HeyReach: leads are added to a LIST only. This module never starts a campaign and never
     sends a message. A human starts the campaign.
   - Attio: no schema is changed here except in setup_attio(), which is a separate command.
@@ -65,6 +65,11 @@ def _attio(method: str, path: str, key: str, body: dict | None = None) -> Any:
             raise RuntimeError(f"Attio {method} {path} -> {resp.status_code}: {resp.text[:300]}")
         return resp.json()
     raise RuntimeError(f"Attio {method} {path}: rate limited after 3 tries")
+
+
+def attio_workspace(key: str) -> str:
+    who = _attio("GET", "/self", key)
+    return who.get("workspace_name") or who.get("workspace_slug") or "?"
 
 
 def norm_linkedin(url: str | None) -> str | None:

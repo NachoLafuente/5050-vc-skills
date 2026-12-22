@@ -1,41 +1,30 @@
 """
 Affinity backend for attio-vc-portfolio-health.
 
-Ground truth for auth, pagination, and endpoint shapes: a real, working
-Affinity-to-Attio migration script and playbook from this team's own prior
-client work, cross-checked against the actual cached API responses that
-migration produced (client identity scrubbed -- no client or fund name
-appears anywhere in this file, only the endpoint shapes themselves). Nothing
-here is invented past what those sources show:
+Auth, pagination and endpoint shapes follow Affinity's V1 API:
 
 - Auth: HTTP Basic, empty username, API key as password.
 - Base URL: https://api.affinity.co
-- `GET /lists` and `GET /fields` return bare JSON arrays (verified against
-  the cached `lists.json` / `list_fields.json` from that migration).
+- `GET /lists` and `GET /fields` return bare JSON arrays.
 - `GET /lists/{id}/list-entries` is wrapped: {"list_entries": [...],
   "next_page_token": ...} -- paginated with `page_size` (max 500) and
-  `page_token` (verified against that migration script's own pagination
-  helper).
+  `page_token`.
 - `GET /rate-limit` is free (exempt from the monthly cap) and returns
   {"rate": {"org_monthly": {limit, remaining, reset, used}, ...}}.
 - `GET /notes` (called with NO entity filter) returns every note in the
   account, paginated the same page_size/page_token way. This is inferred by
-  analogy to every other Affinity V1 list endpoint following the identical
-  wrapper shape (all confirmed above), corroborated by page-count arithmetic
-  observed on a real pull (~3,056 notes cached via ~7 pages -- consistent
-  with 500/page). Handled defensively below: if the response isn't wrapped
+  analogy to the other Affinity V1 list endpoints, which share the same
+  wrapper shape. Handled defensively below: if the response isn't wrapped
   under "notes", the code falls back to scanning for whatever key holds a
   list. If a workspace's Affinity tenant behaves differently, this will
   surface as an explicit "could not read notes" error, not silent
   mis-parsing.
 - Field-value shape: {id, field_id, list_entry_id, entity_type, value_type,
   entity_id, created_at, updated_at, value} -- one call per entity, no bulk
-  endpoint (verified against cached `fv_organizations.json`).
+  endpoint.
 
 Cost profile (why two different code paths below have different budget
-guards): a fund with a DISTINCT "Portfolio" list (confirmed real-world case
--- the tenant this was grounded against has exactly this, a list literally
-named "[Fund Name] Portfolio") costs nothing beyond bulk list-entries + bulk
+guards): a fund with a DISTINCT "Portfolio" list costs nothing beyond bulk list-entries + bulk
 notes pagination, both cheap. A fund WITHOUT a distinct portfolio list needs
 its single deal list's Status field to tell invested
 apart from active/passed -- and Affinity has no bulk field-value endpoint,

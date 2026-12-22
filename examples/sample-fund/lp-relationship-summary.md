@@ -7,7 +7,7 @@
 | Jonas Reed | Family office CFO, view only | Harlow Holding BV | Yes | 2026-02-03 (meeting) |
 
 ## Who holds it on our side
-- Mediation / owner: Partner A (mediation field)
+- Owner / introducer: Partner A (owner field)
 - Most active correspondent (last 12 months): IR lead, 14 emails, 2 meetings
 
 ## Timeline (newest first)
@@ -16,7 +16,7 @@
 - 2026-02-03 · meeting · Annual update, Jonas asked about SPV access · Partner A
 
 ## Where it stands
-- Fundraising status: Example Ventures VI, No allocation, reason "Low repeat rate on the growth side"
+- Fundraising status: Example Ventures VI, No allocation, reason "Round was full, existing LPs came first"
 - Stated preferences on file: SPV capacity Yes. Ticket size: Not on file.
 
 ## Gaps

@@ -15,7 +15,7 @@ the sibling skill attio-vc-ic-memo-prep.
 
 Usage:
     ATTIO_API_KEY=<token> python ic_pipeline_prep.py
-    python ic_pipeline_prep.py --token <token>
+    ATTIO_API_KEY set in the environment, then: python ic_pipeline_prep.py
     python ic_pipeline_prep.py --object investments
     python ic_pipeline_prep.py --stale-days 45
     python ic_pipeline_prep.py --days 7
@@ -145,6 +145,11 @@ def render_json(
     )
 
 
+def _no_key_flag(_value: str) -> str:
+    """Keys on the command line end up in shell history and process lists, so the flag is gone."""
+    raise argparse.ArgumentTypeError("removed, set the key as an environment variable instead")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(
         description=(
@@ -152,13 +157,13 @@ def main() -> int:
             "VC/PE fund's Attio deal pipeline"
         )
     )
-    p.add_argument("--token", help="Attio API token (default: $ATTIO_API_KEY or $ATTIO_OAUTH2)")
+    p.add_argument("--token", type=_no_key_flag, help=argparse.SUPPRESS)
     p.add_argument(
         "--input",
         help="Path to an 'MCP bundle' JSON file assembled from Attio MCP tool calls, in place of a "
-        "live --token/ATTIO_API_KEY run. This is the default data-gathering path when Attio MCP "
+        "live ATTIO_API_KEY run. This is the default data-gathering path when Attio MCP "
         "tools are available in the session -- see SKILL.md's 'Gathering data via MCP' section for "
-        "the exact schema and tool-call sequence. --token/ATTIO_API_KEY is ignored when --input is set.",
+        "the exact schema and tool-call sequence. ATTIO_API_KEY is ignored when --input is set.",
     )
     p.add_argument("--object", help="Explicit deal/investment object slug. Overrides auto-detection and any cached config.")
     p.add_argument(
@@ -202,7 +207,7 @@ def main() -> int:
         # schema and how Claude assembles this file via MCP tool calls. ---
         if args.detect_only:
             print(
-                "error: --detect-only is for the --token/ATTIO_API_KEY path. In MCP mode, detect "
+                "error: --detect-only is for the ATTIO_API_KEY path. In MCP mode, detect "
                 "the object directly with the Attio MCP tools (list-lists, "
                 "list-attribute-definitions) -- see SKILL.md's 'Gathering data via MCP' section.",
                 file=sys.stderr,
@@ -271,9 +276,9 @@ def main() -> int:
         bundle_mode = True
         full_scan = True  # bundle content is whatever Claude decided is in scope -- treated like a full scan, not a sample
     else:
-        token = args.token or os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
+        token = os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
         if not token:
-            print("error: provide --token or set ATTIO_API_KEY, or pass --input with an MCP bundle", file=sys.stderr)
+            print("error: set ATTIO_API_KEY, or pass --input with an MCP bundle", file=sys.stderr)
             return 2
 
         try:

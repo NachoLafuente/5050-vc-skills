@@ -1,23 +1,16 @@
 """
 Affinity backend for attio-vc-coinvestor-map.
 
-Ground truth for auth, pagination, and endpoint shapes: a real, working
-Affinity-to-Attio migration script and playbook from this team's own prior
-client work, cross-checked against the actual cached API responses that
-migration produced (client identity scrubbed -- no client or fund name
-appears anywhere in this file, only the endpoint shapes themselves) -- see
-the sibling skill attio-vc-portfolio-health's `_affinity.py` module
-docstring in this repo for the detailed shape citations (auth, /lists,
-/fields, /field-values, pagination). This module only adds the piece that
-skill doesn't need: /field-values.
+Auth, pagination and endpoint shapes follow Affinity's V1 API, documented in the
+sibling skill attio-vc-portfolio-health's `_affinity.py` docstring. This module
+only adds the piece that skill doesn't need: /field-values.
 
 THIS IS THE EXPENSIVE PATH. Co-investor tracking lives in a field, and
 Affinity has no bulk field-value endpoint -- every lookup is one
 `GET /field-values?<organization_id|person_id|opportunity_id>=` call per
-entity (verified against cached field-value responses: each row is `{id,
+entity (each row is `{id,
 field_id, list_entry_id, entity_type, value_type, entity_id, created_at,
-updated_at, value}`, fetched one entity at a time in every real script this
-grounding was checked against). A naive "check every deal's co-investor
+updated_at, value}`). A naive "check every deal's co-investor
 field" run is exactly how a free diagnostic tool burns a fund's entire
 monthly Affinity budget. Accordingly:
 

@@ -53,17 +53,22 @@ def resolve_source(args, attio_token: str | None, affinity_token: str | None) ->
         return "affinity"
     if have_attio and have_affinity:
         print(
-            "error: both ATTIO_API_KEY and AFFINITY_API_KEY (or their --token flags) are set. "
+            "error: both ATTIO_API_KEY and AFFINITY_API_KEY are set. "
             "Pass --source attio or --source affinity explicitly.",
             file=sys.stderr,
         )
     else:
         print(
-            "error: no token found. Set ATTIO_API_KEY or AFFINITY_API_KEY (or pass --token / "
-            "--affinity-token), and pass --source explicitly.",
+            "error: no token found. Set ATTIO_API_KEY or AFFINITY_API_KEY "
+            "and pass --source explicitly.",
             file=sys.stderr,
         )
     sys.exit(2)
+
+
+def _no_key_flag(_value: str) -> str:
+    """Keys on the command line end up in shell history and process lists, so the flag is gone."""
+    raise argparse.ArgumentTypeError("removed, set the key as an environment variable instead")
 
 
 def main() -> int:
@@ -72,16 +77,16 @@ def main() -> int:
         "fund's portfolio, from Attio or Affinity."
     )
     p.add_argument("--source", choices=["attio", "affinity"], help="Which CRM to read from. Auto-detected if only one token is set.")
-    p.add_argument("--token", help="Attio API token (default: $ATTIO_API_KEY or $ATTIO_OAUTH2)")
+    p.add_argument("--token", type=_no_key_flag, help=argparse.SUPPRESS)
     p.add_argument(
         "--input",
         help="[Attio only] Path to an 'MCP bundle' JSON file assembled from Attio MCP tool calls, "
-        "in place of a live --token/ATTIO_API_KEY run. This is the default data-gathering path when "
+        "in place of a live ATTIO_API_KEY run. This is the default data-gathering path when "
         "Attio MCP tools are available -- see SKILL.md's 'Gathering data via MCP' section. Takes "
-        "priority over --source/--token/--affinity-token when set; there is no Affinity MCP "
-        "equivalent, Affinity always uses --affinity-token/AFFINITY_API_KEY.",
+        "priority over --source when set; there is no Affinity MCP "
+        "equivalent, Affinity always uses AFFINITY_API_KEY.",
     )
-    p.add_argument("--affinity-token", help="Affinity API key (default: $AFFINITY_API_KEY)")
+    p.add_argument("--affinity-token", type=_no_key_flag, help=argparse.SUPPRESS)
     p.add_argument("--object", help="[Attio] Explicit object slug. Overrides auto-detection and any cached config.")
     p.add_argument("--list", dest="list_arg", help="[Affinity] Explicit list id or exact name. Overrides auto-detection and any cached config.")
     p.add_argument(
@@ -117,7 +122,7 @@ def main() -> int:
     if args.input:
         if args.detect_only:
             print(
-                "error: --detect-only is for the --token/ATTIO_API_KEY path. In MCP mode, detect "
+                "error: --detect-only is for the ATTIO_API_KEY path. In MCP mode, detect "
                 "the object directly with the Attio MCP tools (list-lists, "
                 "list-attribute-definitions) -- see SKILL.md's 'Gathering data via MCP' section.",
                 file=sys.stderr,
@@ -131,18 +136,18 @@ def main() -> int:
             return 2
         return run_input(bundle, args)
 
-    attio_token = args.token or os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
-    affinity_token = args.affinity_token or os.environ.get("AFFINITY_API_KEY")
+    attio_token = os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
+    affinity_token = os.environ.get("AFFINITY_API_KEY")
     source = resolve_source(args, attio_token, affinity_token)
 
     if source == "attio":
         if not attio_token:
-            print("error: --source attio requires --token or ATTIO_API_KEY", file=sys.stderr)
+            print("error: --source attio requires ATTIO_API_KEY", file=sys.stderr)
             return 2
         return run_attio(attio_token, args)
     else:
         if not affinity_token:
-            print("error: --source affinity requires --affinity-token or AFFINITY_API_KEY", file=sys.stderr)
+            print("error: --source affinity requires AFFINITY_API_KEY", file=sys.stderr)
             return 2
         return run_affinity(affinity_token, args)
 

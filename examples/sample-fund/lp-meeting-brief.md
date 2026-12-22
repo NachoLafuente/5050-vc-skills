@@ -3,7 +3,7 @@
 **In the room:** Miriam Harlow, signatory, Harlow Capital LLC ; Jonas Reed, CFO, Harlow Holding BV
 **On our side:** Partner A
 
-**Money, in one paragraph.** 7 commitments across 6 funds since Example Ventures II. Totals: USD 4,250,000 and EUR 1,100,000, feeders excluded. Latest: Example Growth I, USD 1,750,000 across two holders. Last raise: Example Ventures VI, no allocation, requested USD 2,000,000, reason "Low repeat rate on the growth side".
+**Money, in one paragraph.** 7 commitments across 6 funds since Example Ventures II. Totals: USD 4,250,000 and EUR 1,100,000, feeders excluded. Latest: Example Growth I, USD 1,750,000 across two holders. Last raise: Example Ventures VI, no allocation, requested USD 2,000,000, reason "Round was full, existing LPs came first".
 
 **How it started.** 2014-03-11 note: introduced by Partner A through a co-investor.
 

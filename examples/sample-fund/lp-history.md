@@ -22,7 +22,7 @@
 ## Fundraising outcomes
 | Raise | Status | Requested | Reason |
 |---|---|---|---|
-| Example Ventures VI | No allocation | USD 2,000,000 | "Low repeat rate on the growth side" |
+| Example Ventures VI | No allocation | USD 2,000,000 | "Round was full, existing LPs came first" |
 
 ## Derived
 - First fund: Example Ventures II
