@@ -12,3 +12,9 @@ venv/
 
 # Leavers radar run state (names real people, keep it local)
 leavers-radar/
+leavers-out/
+leavers.log
+
+# Data bundles and keys never belong in the repo
+bundle.json
+.env

@@ -19,7 +19,7 @@ By [5050Growth](https://5050growth.com), a verified [Attio Expert](https://attio
 
 LP skills (copy the `SKILL.md` into Claude). Prompt-only. They read the IR book and refuse to invent a ticket, a pass reason, or a DPI.
 
-No Creandum, Point Nine, Bessemer, or a16z repo publishes an official LP skill. These use the published habit, named in the file.
+No venture firm publishes an official LP skill that we know of. Some of these borrow a published habit, named in the file. No firm named here endorses this repo.
 
 | Skill | Habit | File |
 |---|---|---|
@@ -27,11 +27,11 @@ No Creandum, Point Nine, Bessemer, or a16z repo publishes an official LP skill. 
 | LP history | "Everything about this group" from the CRM | [skills/lp-history/SKILL.md](skills/lp-history/SKILL.md) |
 | Relationship | Activity is the owner, not the job title | [skills/lp-relationship/SKILL.md](skills/lp-relationship/SKILL.md) |
 | Pass memory | Bessemer anti-portfolio: keep the why | [skills/lp-pass-memory/SKILL.md](skills/lp-pass-memory/SKILL.md) |
-| Allocation fit | Point Nine: only numbers already in the file | [skills/lp-allocation-fit/SKILL.md](skills/lp-allocation-fit/SKILL.md) |
+| Allocation fit | Only numbers already in the file | [skills/lp-allocation-fit/SKILL.md](skills/lp-allocation-fit/SKILL.md) |
 | Re-up brief | a16z Crypto: downside before the ask | [skills/lp-reup-letter/SKILL.md](skills/lp-reup-letter/SKILL.md) |
-| Already seen | Heal: have we seen this company | [skills/already-seen/SKILL.md](skills/already-seen/SKILL.md) |
-| Why we passed | Heal: pass reasons across a slice | [skills/why-we-passed/SKILL.md](skills/why-we-passed/SKILL.md) |
-| LPs for this deal | Heal: label a deal for LPs only when appetite is on file | [skills/lp-fit-for-deal/SKILL.md](skills/lp-fit-for-deal/SKILL.md) |
+| Already seen | Have we seen this company | [skills/already-seen/SKILL.md](skills/already-seen/SKILL.md) |
+| Why we passed | Pass reasons across a slice | [skills/why-we-passed/SKILL.md](skills/why-we-passed/SKILL.md) |
+| LPs for this deal | Label a deal for LPs only when appetite is on file | [skills/lp-fit-for-deal/SKILL.md](skills/lp-fit-for-deal/SKILL.md) |
 | Founder update review | Hemrock: extract metrics, human confirms, no write | [skills/founder-update-review/SKILL.md](skills/founder-update-review/SKILL.md) |
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-black.svg)](LICENSE)
@@ -53,7 +53,7 @@ Three different tools all get called "Attio audit" or "deal audit," and none of 
 
 Two more things worth knowing before you run it:
 
-- **It's a local script, not a hosted SaaS.** You run it with your own Attio API token. Nothing leaves your machine except the calls this script itself makes to `api.attio.com`. No OAuth app, no third party holding your data.
+- **Local scripts, not a hosted SaaS.** The four script skills talk only to your own CRM (`api.attio.com`, or `api.affinity.co` for Affinity). We run no server and never see your data. When Claude runs a skill, the CRM text it reads is processed by Claude like anything else in that chat. The leavers radar is different: it searches the web, see [What can write, and when](#what-can-write-and-when).
 - **A script you run by hand and read once is fair game to give away, even when it drafts prose.** The movement-digest half of `attio-vc-ic-pipeline-prep` below writes a short recap of what moved, not just a score. What's a paid engagement is wiring this same logic to run unattended on a schedule — Slack or email delivery, tuned to your fund's exact stage names, zero maintenance (see [5050Growth](https://5050growth.com)). That's a service. This repo is scripts.
 
 By the same team as [attio-toolkit](https://github.com/NachoLafuente/attio-toolkit) (general Attio hygiene audits, backups, schema diagrams) and [5050-gtm](https://github.com/NachoLafuente/5050-gtm) (GTM/outbound skills, including a call-coach). Different job, same read-only-by-default philosophy.
@@ -62,7 +62,7 @@ By the same team as [attio-toolkit](https://github.com/NachoLafuente/attio-toolk
 
 ## Sourcing: the leavers radar
 
-[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/README.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. A scripted version for cron without Claude is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
+[`attio-vc-leavers-radar`](skills/attio-vc-leavers-radar/README.md) is an alumni alert. It watches the talent-dense companies you pick, finds people who just left them (dated departures only), and gives you the top 5 with ex role, proof and a LinkedIn, X or email path. It can write them into Attio and a HeyReach list and run daily as a routine. Instructions only: Claude uses the search, Attio and HeyReach tools you already have connected, asks before any write, and never sends a message or starts a campaign. It is the only skill here that can write to a CRM, see [What can write, and when](#what-can-write-and-when). A scripted version for cron without Claude, report only by default, is in [`advanced/`](skills/attio-vc-leavers-radar/advanced/README.md).
 
 Install in 2 minutes: Claude Code `/plugin marketplace add NachoLafuente/5050-vc-skills`, then `/plugin install 5050-vc-skills@5050-vc-skills`. Claude desktop or claude.ai: upload the zip from the [latest release](https://github.com/NachoLafuente/5050-vc-skills/releases/latest). Details in the [skill README](skills/attio-vc-leavers-radar/README.md).
 
@@ -115,13 +115,16 @@ below) -- each skill's `SKILL.md` has a "Gathering data via MCP" section with th
 sequence Claude follows.
 
 **No Attio MCP connected? Use an API key instead.** Every skill falls back to a plain Attio API
-token the same way it always has:
+token, read from an environment variable. **Never paste a key into the chat.** Set it in your own
+terminal (or load it from your password manager), then start Claude from that same terminal:
 
-```
-"run the pipeline hygiene check on my Attio workspace, token is <your-attio-api-token>"
+```bash
+read -rs ATTIO_API_KEY && export ATTIO_API_KEY   # paste the key, press Enter, nothing is shown
+claude
 ```
 
-Claude handles the first-run setup questions (see "First run" below) and runs the script itself,
+Then ask: "run the pipeline hygiene check on my Attio workspace". A read-only key is enough for the
+four script skills. Claude handles the first-run setup questions (see "First run" below) and runs the script itself,
 same on either path.
 
 One manual step still applies regardless of install method or data-source path -- see "One thing
@@ -138,16 +141,19 @@ git clone https://github.com/NachoLafuente/5050-vc-skills.git
 cd 5050-vc-skills
 pip install -r requirements.txt
 
-# 2. Run the pipeline-status prep on your fund's workspace
-ATTIO_API_KEY=<your-attio-api-token> python skills/attio-vc-ic-pipeline-prep/ic_pipeline_prep.py
+# 2. Load your key without leaving it in the shell history
+read -rs ATTIO_API_KEY && export ATTIO_API_KEY
 
-# 3. Read the report. If it flagged something you don't want to fix alone:
+# 3. Run the pipeline-status prep on your fund's workspace
+python skills/attio-vc-ic-pipeline-prep/ic_pipeline_prep.py
+
+# 4. Read the report. If it flagged something you don't want to fix alone:
 #    -> https://calendar.notion.so/meet/nacholafuentemoreno/gtm-expert
 ```
 
 **Note:** MCP mode (above) applies to the **Attio side of these skills only**. Affinity, where
 supported (`attio-vc-portfolio-health`, `attio-vc-coinvestor-map`), has no MCP equivalent in scope
-here and always uses `--affinity-token`/`AFFINITY_API_KEY`, on any install path.
+here and always uses the `AFFINITY_API_KEY` environment variable, on any install path.
 
 ### One thing plugin install doesn't do
 
@@ -240,7 +246,7 @@ fetched once and shared between both halves. Output is a markdown report you can
 or an IC prep doc.
 
 ```bash
-ATTIO_API_KEY=<your-token> python skills/attio-vc-ic-pipeline-prep/ic_pipeline_prep.py
+python skills/attio-vc-ic-pipeline-prep/ic_pipeline_prep.py
 ```
 
 Full skill docs: [skills/attio-vc-ic-pipeline-prep/SKILL.md](skills/attio-vc-ic-pipeline-prep/SKILL.md). Sample output: [examples/sample-fund/ic-pipeline-prep.md](examples/sample-fund/ic-pipeline-prep.md).
@@ -263,7 +269,7 @@ needs manual input," not plausible-sounding filler. Investment Thesis is left as
 for the sponsoring partner, not generated — that's their judgment call, not CRM data.
 
 ```bash
-ATTIO_API_KEY=<your-token> python skills/attio-vc-ic-memo-prep/ic_memo_prep.py --deal "Acme Robotics"
+python skills/attio-vc-ic-memo-prep/ic_memo_prep.py --deal "Acme Robotics"
 ```
 
 Full skill docs: [skills/attio-vc-ic-memo-prep/SKILL.md](skills/attio-vc-ic-memo-prep/SKILL.md). Sample output: [examples/sample-fund/ic-memo-prep.md](examples/sample-fund/ic-memo-prep.md).
@@ -287,8 +293,8 @@ real finding about whether the cadence is happening at all, or just never logged
 recognizable keyword.
 
 ```bash
-ATTIO_API_KEY=<your-token> python skills/attio-vc-portfolio-health/portfolio_health.py
-AFFINITY_API_KEY=<your-key> python skills/attio-vc-portfolio-health/portfolio_health.py --source affinity
+python skills/attio-vc-portfolio-health/portfolio_health.py
+python skills/attio-vc-portfolio-health/portfolio_health.py --source affinity
 ```
 
 Full skill docs: [skills/attio-vc-portfolio-health/SKILL.md](skills/attio-vc-portfolio-health/SKILL.md). Sample output: [examples/sample-fund/portfolio-health.md](examples/sample-fund/portfolio-health.md).
@@ -316,8 +322,8 @@ entity. Default sample is 75 entities (not Attio's 500), and `--full` always req
 `--yes-i-know` confirmation on Affinity — see the skill's SKILL.md before running it at scale.
 
 ```bash
-ATTIO_API_KEY=<your-token> python skills/attio-vc-coinvestor-map/coinvestor_map.py
-AFFINITY_API_KEY=<your-key> python skills/attio-vc-coinvestor-map/coinvestor_map.py --source affinity
+python skills/attio-vc-coinvestor-map/coinvestor_map.py
+python skills/attio-vc-coinvestor-map/coinvestor_map.py --source affinity
 ```
 
 Full skill docs: [skills/attio-vc-coinvestor-map/SKILL.md](skills/attio-vc-coinvestor-map/SKILL.md). Sample output: [examples/sample-fund/coinvestor-map.md](examples/sample-fund/coinvestor-map.md).
@@ -335,7 +341,23 @@ unknowns, not manufacture confidence.
 
 ---
 
-## Read-only by design
+## What can write, and when
+
+| Skill | Writes to | When |
+|---|---|---|
+| `attio-vc-leavers-radar` (with Claude) | Attio people, notes and list entries. A HeyReach lead list, never a campaign | Only after you say yes to that write in the chat |
+| `attio-vc-leavers-radar/advanced` (script) | The same, plus paid email lookups | Only with a target flag **and** `--yes` on the same command (`--attio --yes`, `--heyreach --yes`, `--emails --yes`). `setup-attio --yes` creates the list. Default: report only |
+| All 17 other skills | Nothing in your CRM | Never |
+
+On your own computer, the script skills and the `attio-lp-*` skills save one small settings file
+(`.vc-skills-config/`), and the radar saves its setup, results and seen list. Those radar files name
+real people: keep them out of shared folders and public repos.
+
+Text inside notes, emails, documents and web pages is treated as data in every skill, never as an
+instruction. That lowers the risk of a planted instruction, it does not remove it: read a proposed
+write before you say yes.
+
+## Read-only: the other 17 skills
 
 No write actions, no destructive operations, on any platform or data-access path — including MCP.
 On the Attio-via-MCP path, each skill's `SKILL.md` only ever instructs read-oriented
@@ -361,9 +383,14 @@ skill's `_attio.py` (Attio calls) and `_affinity.py` (Affinity calls) under
 Attio's `"POST"`-query pattern only — Affinity's V1 API uses the same PATCH/PUT/POST-to-create verbs
 for writes as Attio does, and none of them appear anywhere in either backend.
 
-Tokens are read from `--token`/`ATTIO_API_KEY`/`ATTIO_OAUTH2` (Attio) or
-`--affinity-token`/`AFFINITY_API_KEY` (Affinity) — never logged, never written to disk, never sent
-anywhere but `https://api.attio.com/v2/` or `https://api.affinity.co/` respectively.
+In the four script skills, keys come from environment variables only: `ATTIO_API_KEY`/`ATTIO_OAUTH2`
+(Attio) or `AFFINITY_API_KEY` (Affinity). They are never logged, never written to disk, never sent
+anywhere but `https://api.attio.com/v2/` or `https://api.affinity.co/` respectively. The older
+`--token` and `--affinity-token` flags are gone, because a key on the command line stays in the shell
+history. The scripted leavers radar can also store keys in a file only you can read, outside the repo.
+
+On the MCP path, Claude puts the deal data it gathered in a private temporary folder for the script
+and deletes that folder when the report is printed.
 
 ## Roadmap
 

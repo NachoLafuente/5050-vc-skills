@@ -1,30 +1,34 @@
-# USE IN A PRIVATE REPO ONLY. The report names real people. No artifact is uploaded on purpose.
+# USE IN A PRIVATE REPO ONLY. The report in the log names real people. No artifact is uploaded on purpose.
+# REPORT ONLY: this job writes nothing to a CRM, and it is not given a CRM key.
 name: leavers-radar
 on:
   schedule:
     - cron: "30 6 * * 1-5"   # weekdays 06:30 UTC
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   radar:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Actions are pinned to a commit, so a moved tag cannot change what runs with your keys.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09   # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - name: Restore seen list
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4
         with:
           path: leavers-out/seen.json
           key: leavers-seen-${{ github.run_id }}
           restore-keys: leavers-seen-
-      - name: Run radar
+      - name: Run radar (report only)
         env:
           PARALLEL_API_KEY: ${{ secrets.PARALLEL_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          ATTIO_API_KEY: ${{ secrets.ATTIO_API_KEY }}
-        run: |
-          # Remove --attio --list --yes to get the report only, with no CRM writes.
-          python skills/attio-vc-leavers-radar/leavers.py run --attio --list --yes
+        run: python skills/attio-vc-leavers-radar/advanced/leavers.py run

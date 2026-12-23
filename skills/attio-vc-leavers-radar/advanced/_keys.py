@@ -1,7 +1,7 @@
 """
 Key store and setup answers for attio-vc-leavers-radar.
 
-Keys live OUTSIDE the repo, in ~/.config/attio-vc-leavers-radar/env (chmod 600), or in your
+Keys live OUTSIDE the repo, in ~/.config/attio-vc-leavers-radar/env (mode 600 from the start), or in your
 normal environment / password manager / CI secrets. They are never written to config.json and
 never printed. `set-key` uses a hidden prompt so a key never has to be pasted into a chat.
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import getpass
 import os
-import stat
+import tempfile
 from pathlib import Path
 
 STORE_DIR = Path(os.environ.get("LEAVERS_CONFIG_DIR", Path.home() / ".config" / "attio-vc-leavers-radar"))
@@ -59,11 +59,18 @@ def _read_store() -> dict[str, str]:
 
 
 def save_key(name: str, value: str) -> Path:
-    STORE_DIR.mkdir(parents=True, exist_ok=True)
+    STORE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
     data = _read_store()
     data[name] = value
-    STORE.write_text("".join(f"{k}={v}\n" for k, v in sorted(data.items())))
-    STORE.chmod(stat.S_IRUSR | stat.S_IWUSR)  # 600
+    # mkstemp creates the file with mode 600, so the key is never readable by others, not even briefly.
+    fd, tmp = tempfile.mkstemp(dir=STORE_DIR, prefix=".env-")
+    try:
+        with os.fdopen(fd, "w") as f:
+            f.write("".join(f"{k}={v}\n" for k, v in sorted(data.items())))
+        os.replace(tmp, STORE)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
     return STORE
 
 

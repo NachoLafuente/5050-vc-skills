@@ -11,7 +11,8 @@ Commands
   finish       candidates.json -> rank, enrich, report, optional Attio / HeyReach / CSV
   setup-attio  create the "Leavers Radar" list and its attributes (dry-run by default)
 
-Every write is dry-run unless you pass --yes. Nothing here sends a message or starts a campaign.
+The default is a report only. A write needs BOTH a flag that names the target (--attio, --heyreach,
+--emails for paid lookups) AND --yes. Saved setup answers alone never write. Nothing here sends a message or starts a campaign.
 """
 
 from __future__ import annotations
@@ -216,10 +217,15 @@ def slug_matches(slug: str, first: str, last: str) -> bool:
     return any(p in forms for p in parts)
 
 
+def _name_tokens(name: str) -> list[str]:
+    n = unicodedata.normalize("NFKD", name or "")
+    n = "".join(ch for ch in n if not unicodedata.combining(ch))
+    return [t for t in re.findall(r"[^\W_]+", n.casefold()) if len(t) > 1]
+
+
 def valid_profile(hit: dict, name: str, company: str) -> tuple[str | None, str | None]:
     """Strict identity check on whole words. Returns (linkedin_url, x_handle). Blank beats wrong."""
-    toks = [t for t in re.findall(r"[^\W_]+", unicodedata.normalize("NFKD", name).casefold()) if len(t) > 1]
-    toks = ["".join(ch for ch in t if not unicodedata.combining(ch)) for t in toks]
+    toks = _name_tokens(name)
     if len(toks) < 2:
         return None, None
     first, last = toks[0], toks[-1]
@@ -265,14 +271,23 @@ def enrich(cands: list[dict], provider: str | None) -> None:
 
 def sanitize(cands: list[dict], hits: list[dict]) -> list[dict]:
     """Anything the LLM returns must be provable from the hits. Otherwise it is dropped.
-    A planted web page cannot inject an email, a profile or a source link this way."""
+    An email, profile or handle must appear in a hit that also names the person. This stops values
+    that are in no hit. It cannot tell whether a page that names the person is telling the truth."""
     urls = {h["url"].rstrip("/") for h in hits}
-    corpus = {}
+    corpus: dict[str, list[str]] = {}
     for h in hits:
         corpus.setdefault(h["company"], []).append(f"{h['url']} {h.get('title', '')} {h.get('text', '')}")
+
+    def shown(value: str, texts: list[str], extra: str = "") -> bool:
+        """Whole-token match, so a@b.co is not proven by a@b.com."""
+        pat = rf"(?<![\w.@+-]){extra}{re.escape(value)}(?![\w-]|\.\w|@)"
+        return any(re.search(pat, t, re.I) for t in texts)
+
     out = []
     for c in cands:
-        blob = " ".join(corpus.get(c["ex_company"], [])).casefold()
+        toks = _name_tokens(c["name"])
+        about = [t for t in corpus.get(c["ex_company"], [])
+                 if len(toks) >= 2 and {toks[0], toks[-1]} <= _words(t)]
         src = (c.get("source_url") or "").rstrip("/")
         if src not in urls:
             print(f"  dropped {c['name']}: source_url is not one of the search hits", file=sys.stderr)
@@ -280,16 +295,15 @@ def sanitize(cands: list[dict], hits: list[dict]) -> list[dict]:
         li = _sinks.norm_linkedin(c.get("linkedin_url"))
         if li:
             slug = li.rsplit("/", 1)[-1]
-            toks = [t for t in re.findall(r"[^\W_]+", unicodedata.normalize("NFKD", c["name"]).casefold()) if len(t) > 1]
-            if slug not in blob or len(toks) < 2 or not slug_matches(slug, toks[0], toks[-1]):
+            if not shown(slug, about, r"(?:[\w.]*linkedin\.com/in/)") or not slug_matches(slug, toks[0], toks[-1]):
                 li = None
         c["linkedin_url"] = li
         h = (c.get("twitter_handle") or "").lstrip("@")
-        if h and (f"x.com/{h}".casefold() not in blob and f"twitter.com/{h}".casefold() not in blob and f"@{h}".casefold() not in blob):
+        if h and not (shown(h, about, r"(?:https?://)?(?:www\.|mobile\.)?(?:x|twitter)\.com/") or shown("@" + h, about)):
             h = ""
         c["twitter_handle"] = h or None
         em = (c.get("email") or "").strip()
-        if em and em.casefold() not in blob:
+        if em and not shown(em, about):
             em = ""
         c["email"] = em or None
         out.append(c)
@@ -337,6 +351,9 @@ def render(top: list[dict], cfg: dict, n_watch: int, today: dt.date) -> str:
 def cmd_finish(cfg: dict, args, cands: list[dict] | None = None, n_watch: int | None = None) -> int:
     today = dt.date.today()
     out_dir = Path(args.out_dir)
+    if args.fixture and args.yes:
+        print("--fixture is synthetic data: --yes is ignored, nothing is written to a CRM or list", file=sys.stderr)
+        args.yes = False
     if cands is None:
         src = Path(args.candidates) if getattr(args, "candidates", None) else out_dir / "candidates.json"
         if args.fixture:
@@ -349,8 +366,11 @@ def cmd_finish(cfg: dict, args, cands: list[dict] | None = None, n_watch: int | 
                 for field, days in (("left_date", "left_days_ago"), ("post_date", "post_days_ago")):
                     if days in c:
                         c[field] = (today - dt.timedelta(days=c.pop(days))).isoformat()
-        elif (out_dir / "raw_hits.json").exists():
-            cands = sanitize(cands, json.loads((out_dir / "raw_hits.json").read_text()))
+    if not args.fixture:  # every path, `run` included: check the extractor's output against the search hits
+        hits_path = out_dir / "raw_hits.json"
+        if not hits_path.exists():
+            sys.exit(f"{hits_path} not found, so the candidates cannot be checked. Run `detect` first.")
+        cands = sanitize(cands, json.loads(hits_path.read_text()))
     n_watch = n_watch or len(cfg["watchlist"])
     weights = {w["company"].lower(): w.get("weight", 1.0) for w in cfg["watchlist"]}
     lookback = args.lookback_days or cfg["lookback_days"]
@@ -410,24 +430,27 @@ def cmd_finish(cfg: dict, args, cands: list[dict] | None = None, n_watch: int | 
         print(f"csv -> {p}")
 
     if args.attio:
+        apply = args.yes and "attio" in args.write_targets
         key = os.environ.get("ATTIO_API_KEY", "").strip()
         if not key:
-            if args.yes:
+            if apply:
                 sys.exit("ATTIO_API_KEY is not set.")
             for c in top:
                 print(f"[dry-run, no key so existing records not checked] would create person {c['name']} + note")
         else:
-            for line in _sinks.attio_push(top, key, cfg["attio"].get("list_slug") if args.list else None, args.yes):
+            print(f"Attio workspace: {_sinks.attio_workspace(key)}")
+            for line in _sinks.attio_push(top, key, cfg["attio"].get("list_slug") if args.list else None, apply):
                 print(line)
 
     if args.heyreach:
+        apply = args.yes and "heyreach" in args.write_targets
         key = os.environ.get("HEYREACH_API_KEY", "").strip()
         list_id = args.heyreach_list or cfg["heyreach"].get("list_id")
         if not list_id:
             sys.exit("HeyReach needs a list id: --heyreach-list 123 or heyreach.list_id in config.json")
-        if args.yes and not key:
+        if apply and not key:
             sys.exit("HEYREACH_API_KEY is not set.")
-        for line in _sinks.heyreach_push(top, key, int(list_id), args.yes, args.allow_attached_list):
+        for line in _sinks.heyreach_push(top, key, int(list_id), apply, args.allow_attached_list):
             print(line)
 
     missing_email = [c["name"] for c in top if not c.get("email")]
@@ -438,16 +461,13 @@ def cmd_finish(cfg: dict, args, cands: list[dict] | None = None, n_watch: int | 
             "use attio-deepline-enrich (it shows the credit cost and waits for your yes)."
         )
 
-    if not args.fixture and not args.no_state and args.yes:
+    preview = [t for t in ("attio", "heyreach") if getattr(args, t) and not (args.yes and t in args.write_targets)]
+    if not args.fixture and not args.no_state and not preview:
         for c in top:
             seen |= keys(c)
         write_json(seen_path, sorted(seen))
-    elif not args.fixture and not args.no_state and not (args.attio or args.heyreach):
-        for c in top:
-            seen |= keys(c)
-        write_json(seen_path, sorted(seen))
-    if not args.yes and (args.attio or args.heyreach):
-        print("\nDry run only. Add --yes to write.")
+    if preview:
+        print("\nDry run for " + " and ".join(preview) + ". To write, pass " + " ".join(f"--{t}" for t in preview) + " --yes.")
     return 0
 
 
@@ -455,7 +475,9 @@ def cmd_finish(cfg: dict, args, cands: list[dict] | None = None, n_watch: int | 
 # ---------------------------------------------------------------- setup answers -> behaviour
 
 def resolve_sinks(args, cfg: dict) -> None:
-    """If no sink flag was passed, follow the setup answers. Still a dry run without --yes."""
+    """If no sink flag was passed, preview the saved setup answers. Only a sink the user named with a
+    flag on this run is in write_targets, so a saved answer plus --yes never writes to a CRM or a list."""
+    args.write_targets = {t for t in ("attio", "heyreach") if getattr(args, t)}
     st = {**DEFAULT_SETUP, **(cfg.get("setup") or {})}
     explicit = args.attio or args.heyreach or args.csv
     if explicit:
@@ -477,8 +499,8 @@ def email_step(top: list[dict], cfg: dict, args) -> None:
     todo = [c for c in top if c.get("linkedin_url") and not c.get("email")]
     if not todo:
         return
-    if not args.yes:
-        print(f"[dry-run] would look up {len(todo)} email(s) via {provider} ({_email.CREDIT_NOTE[provider]})")
+    if not (args.yes and args.emails):
+        print(f"[dry-run] would look up {len(todo)} email(s) via {provider} ({_email.CREDIT_NOTE[provider]}). To spend, pass --emails --yes")
         return
     if not _keys.has(provider):
         print(f"email: {_keys.env_var_for(provider)} is not set, skipping email lookup", file=sys.stderr)
@@ -558,8 +580,7 @@ def cmd_doctor(args, cfg: dict | None = None) -> int:
     print(f"  extraction: {'ANTHROPIC_API_KEY set' if os.environ.get('ANTHROPIC_API_KEY') else ('claude CLI found' if _extract.find_claude() else 'none, Claude must extract in-session')}")
     if os.environ.get("ATTIO_API_KEY"):
         try:
-            who = _sinks._attio("GET", "/self", os.environ["ATTIO_API_KEY"])
-            print(f"  Attio key works: workspace '{(who.get('workspace_name') or who.get('authorized_by_workspace_id') or '?')}'")
+            print(f"  Attio key works: workspace '{_sinks.attio_workspace(os.environ['ATTIO_API_KEY'])}'")
         except Exception as exc:
             print(f"  Attio key check failed: {exc}")
     return 0
@@ -583,8 +604,9 @@ def main() -> int:
     sink.add_argument("--heyreach", action="store_true", help="add to a HeyReach lead list (never starts a campaign)")
     sink.add_argument("--heyreach-list", type=int)
     sink.add_argument("--allow-attached-list", action="store_true", help="allow a HeyReach list that is attached to a campaign (leads may be messaged automatically)")
+    sink.add_argument("--emails", action="store_true", help="allow paid email lookups with the finder from setup (needs --yes too)")
     sink.add_argument("--csv", action="store_true", help="write a CSV for any other LinkedIn/X tool")
-    sink.add_argument("--yes", action="store_true", help="actually write. Without it everything is a dry run")
+    sink.add_argument("--yes", action="store_true", help="write to the targets named by --attio / --heyreach / --emails on this command. Without it everything is a dry run")
     sink.add_argument("--include-seen", action="store_true")
     sink.add_argument("--no-enrich", action="store_true", help="skip the link and email lookups")
     sink.add_argument("--no-state", action="store_true", help="do not remember who was shown")

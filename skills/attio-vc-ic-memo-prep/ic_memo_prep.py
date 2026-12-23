@@ -8,7 +8,7 @@ named or ID'd deal.
 
 Usage:
     ATTIO_API_KEY=<token> python ic_memo_prep.py --deal "Acme Robotics"
-    python ic_memo_prep.py --token <token> --deal <record-id>
+    python ic_memo_prep.py --deal <record-id>
     python ic_memo_prep.py --deal "Acme Robotics" --object investments
     python ic_memo_prep.py --deal "Acme Robotics" --json
 
@@ -534,17 +534,22 @@ def render_json(ws: dict, meta: dict, record: dict, header_fields: list[HeaderFi
     )
 
 
+def _no_key_flag(_value: str) -> str:
+    """Keys on the command line end up in shell history and process lists, so the flag is gone."""
+    raise argparse.ArgumentTypeError("removed, set the key as an environment variable instead")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(
         description="Pull Deal Header fields + raw chronological notes for one deal from a VC/PE fund's Attio workspace"
     )
-    p.add_argument("--token", help="Attio API token (default: $ATTIO_API_KEY or $ATTIO_OAUTH2)")
+    p.add_argument("--token", type=_no_key_flag, help=argparse.SUPPRESS)
     p.add_argument(
         "--input",
         help="Path to an 'MCP bundle' JSON file assembled from Attio MCP tool calls, in place of a "
-        "live --token/ATTIO_API_KEY run. This is the default data-gathering path when Attio MCP "
+        "live ATTIO_API_KEY run. This is the default data-gathering path when Attio MCP "
         "tools are available in the session -- see SKILL.md's 'Gathering data via MCP' section for "
-        "the exact schema and tool-call sequence. --token/ATTIO_API_KEY is ignored when --input is "
+        "the exact schema and tool-call sequence. ATTIO_API_KEY is ignored when --input is "
         "set. --deal is optional here: if the bundle contains exactly one record (the normal case, "
         "since Claude already resolved the target deal before building the bundle), it's used "
         "directly; --deal still works to disambiguate a bundle with more than one record.",
@@ -570,7 +575,7 @@ def main() -> int:
         # and this skill's SKILL.md "Gathering data via MCP" section. ---
         if args.detect_only:
             print(
-                "error: --detect-only is for the --token/ATTIO_API_KEY path. In MCP mode, detect "
+                "error: --detect-only is for the ATTIO_API_KEY path. In MCP mode, detect "
                 "the object directly with the Attio MCP tools (list-lists, "
                 "list-attribute-definitions) -- see SKILL.md's 'Gathering data via MCP' section.",
                 file=sys.stderr,
@@ -660,9 +665,9 @@ def main() -> int:
         print("error: --deal is required (unless --detect-only or --input with a single-record bundle)", file=sys.stderr)
         return 2
 
-    token = args.token or os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
+    token = os.environ.get("ATTIO_API_KEY") or os.environ.get("ATTIO_OAUTH2")
     if not token:
-        print("error: provide --token or set ATTIO_API_KEY, or pass --input with an MCP bundle", file=sys.stderr)
+        print("error: set ATTIO_API_KEY, or pass --input with an MCP bundle", file=sys.stderr)
         return 2
 
     try:

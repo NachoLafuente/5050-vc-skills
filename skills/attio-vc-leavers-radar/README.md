@@ -24,7 +24,7 @@ Then type `/attio-vc-leavers-radar`.
 ### Claude desktop or claude.ai
 
 1. Download `attio-vc-leavers-radar.zip` from the [latest release](https://github.com/NachoLafuente/5050-vc-skills/releases/latest).
-2. Settings > Capabilities > Skills > Upload skill, pick the zip.
+2. Open https://claude.ai/customize/skills (Customize > Skills), add a skill by uploading the zip, and turn it on.
 3. New chat: "run the leavers radar".
 
 In claude.ai there is no folder to save to, so it asks the setup questions each chat. Paste your company list to skip them.

@@ -7,11 +7,10 @@ Every provider here takes a LinkedIn URL and returns an email or None:
     hunter    GET  https://api.hunter.io/v2/email-finder       X-API-KEY header (linkedin_handle)
 
 Rules:
-  - Paid lookups only run with --yes, only for the top N, only when a LinkedIn URL was found.
+  - Paid lookups only run with --emails --yes, only for the top N, only when a LinkedIn URL was found.
   - Never the old work address. An email on the former employer's domain is dropped, because
     the mailbox is about to be switched off and it is not a personal channel.
   - Only emails the provider marks verified or valid are kept. "Catch-all" and "unknown" are dropped.
-  - Test hook: LEAVERS_EMAIL_BASE_<PROVIDER> overrides the base URL (used by the mock tests).
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ CREDIT_NOTE = {
 
 
 def _base(name: str) -> str:
-    return os.environ.get(f"LEAVERS_EMAIL_BASE_{name.upper()}", BASES.get(name, ""))
+    return BASES[name]
 
 
 def _handle(linkedin_url: str) -> str | None:
